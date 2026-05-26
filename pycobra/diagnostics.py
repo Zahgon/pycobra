@@ -63,28 +63,7 @@ class Diagnostics():
         self : returns an instance of self.
 
         """
-        self.machine_test_results = {}
-        self.machine_MSE = {}
-
-       
-        names_dict = {Cobra: "Cobra", Ewa: "EWA"}
-
-        for name in names_dict:
-            if type(self.aggregate) is name:
-                self.machine_test_results[names_dict[name]] = self.aggregate.predict(self.X_test)
-                self.machine_MSE[names_dict[name]] = mean_squared_error(self.y_test, self.machine_test_results[names_dict[name]])            
-
-
-        for machine in self.aggregate.estimators_:
-            self.machine_test_results[machine] = self.aggregate.estimators_[machine].predict(self.X_test)
-            # add MSE
-            self.machine_MSE[machine] = mean_squared_error(self.y_test, self.machine_test_results[machine])
-
-        # COBRA bound error
-        power = - 2 / (len(self.aggregate.estimators_) + 2)
-        self.error_bound = math.pow(len(self.aggregate.X_l_), power)
-
-        return self
+        pass
 
     def load_errors(self):
         """
@@ -95,16 +74,7 @@ class Diagnostics():
         self : returns an instance of self.
 
         """
-        self.machine_test_results = {}
-        self.machine_error = {}
-
-        self.machine_test_results["ClassifierCobra"] = self.aggregate.predict(self.X_test)
-        self.machine_error["ClassifierCobra"] = 1 - accuracy_score(self.y_test, self.machine_test_results["ClassifierCobra"])
-
-        for machine in self.aggregate.estimators_:
-            self.machine_test_results[machine] = self.aggregate.estimators_[machine].predict(self.X_test)
-            # add MSE
-            self.machine_error[machine] = 1 - accuracy_score(self.y_test, self.machine_test_results[machine])
+        pass
 
     def optimal_alpha(self, X, y, single=False, epsilon=None, info=False):
         """
@@ -135,25 +105,7 @@ class Diagnostics():
         opt: optimal alpha combination
 
         """
-        if epsilon is None:
-            epsilon = self.aggregate.epsilon
-
-        MSE = {}
-        for alpha in range(1, len(self.aggregate.estimators_) + 1):
-            machine = Cobra(random_state=self.random_state, epsilon=epsilon)
-            machine.fit(self.aggregate.X_, self.aggregate.y_)
-            # for a single data point
-            if single:
-                result = machine.predict(X, alpha=alpha)
-                MSE[alpha] = np.square(y - result)
-            else:
-                results = machine.predict(X, alpha=alpha)
-                MSE[alpha] = (mean_squared_error(y, results))
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_machines(self, X, y, single=False, epsilon=None, info=False):
@@ -185,31 +137,7 @@ class Diagnostics():
         opt: optimal machines combination
 
         """
-        if epsilon is None:
-            epsilon = self.aggregate.epsilon
-
-        n_machines = np.arange(1, len(self.aggregate.estimators_) + 1)
-        MSE = {}
-        for num in n_machines:
-            machine_names = self.aggregate.estimators_.keys()
-            use = list(itertools.combinations(machine_names, num))
-            for combination in use:
-                machine = Cobra(random_state=self.random_state, epsilon=epsilon)
-                machine.fit(self.aggregate.X_, self.aggregate.y_, default=False)
-                machine.split_data()
-                machine.load_default(machine_list=combination)
-                machine.load_machine_predictions()
-                if single:
-                    result = machine.predict(X.reshape(1, -1))
-                    MSE[combination] = np.square(y - result)
-                else:
-                    results = machine.predict(X)
-                    MSE[combination] = (mean_squared_error(y, results))
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_epsilon(self, X, y, line_points=200, info=False):
@@ -238,24 +166,7 @@ class Diagnostics():
         opt: optimal epsilon value
 
         """
-
-        a, size = sorted(self.aggregate.all_predictions_), len(self.aggregate.all_predictions_)
-        res = [a[i + 1] - a[i] for i in range(size) if i+1 < size]
-        emin = min(res)
-        emax = max(a) - min(a)
-        erange = np.linspace(emin, emax, line_points)
-
-        MSE = {}
-        for epsilon in erange:
-            machine = Cobra(random_state=self.random_state, epsilon=epsilon)
-            machine.fit(self.aggregate.X_, self.aggregate.y_)
-            results = machine.predict(X)
-            MSE[epsilon] = (mean_squared_error(y, results))
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_split(self, X, y, split=None, epsilon=None, info=False, graph=False):
@@ -291,34 +202,7 @@ class Diagnostics():
         opt: optimal epsilon value
 
         """
-        if epsilon is None:
-            epsilon = self.aggregate.epsilon
-
-        if split is None:
-            split = [(0.20, 0.80), (0.40, 0.60), (0.50, 0.50), (0.60, 0.40), (0.80, 0.20)]
-
-        MSE = {}
-        for k, l in split:
-            machine = Cobra(random_state=self.random_state, epsilon=epsilon)
-            machine.fit(self.aggregate.X_, self.aggregate.y_, default=False)
-            machine.split_data(int(k * len(self.aggregate.X_)), int((k + l) * len(self.aggregate.X_)))
-            machine.load_default()
-            machine.load_machine_predictions()
-            results = machine.predict(X)
-            MSE[(k, l)] = (mean_squared_error(y, results))
-
-        if graph:
-            import matplotlib.pyplot as plt
-            ratio, mse = [], []
-            for value in split:
-                ratio.append(value[0])
-                mse.append(MSE[value])
-            plt.plot(ratio, mse)
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_alpha_grid(self, X, y, line_points=200, info=False):
@@ -347,29 +231,7 @@ class Diagnostics():
         opt: optimal epislon/alpha combination
 
         """
-
-        # code to find maximum and minimum distance between predictions to create grid
-        a, size = sorted(self.aggregate.all_predictions_), len(self.aggregate.all_predictions_)
-        res = [a[i + 1] - a[i] for i in range(size) if i+1 < size]
-        emin = min(res)
-        emax = max(a) - min(a)
-        erange = np.linspace(emin, emax, line_points)
-        n_machines = np.arange(1, len(self.aggregate.estimators_) + 1)
-        MSE = {}
-
-        # looping over epsilon and alpha values
-        for epsilon in erange:
-            for num in n_machines:
-                machine = Cobra(random_state=self.random_state, epsilon=epsilon)
-                machine.fit(self.aggregate.X_, self.aggregate.y_)
-                result = machine.predict(X.reshape(1, -1), alpha=num)
-                MSE[(num, epsilon)] = np.square(y - result)
-
-        if info:
-            return MSE
-
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_machines_grid(self, X, y, line_points=200, info=False):
@@ -398,33 +260,7 @@ class Diagnostics():
         opt: optimal epislon/machine combination
 
         """
-
-        # code to find maximum and minimum distance between predictions to create grid
-        a, size = sorted(self.aggregate.all_predictions_), len(self.aggregate.all_predictions_)
-        res = [a[i + 1] - a[i] for i in range(size) if i+1 < size]
-        emin = min(res)
-        emax = max(a) - min(a)
-        erange = np.linspace(emin, emax, line_points)
-        n_machines = np.arange(1, len(self.aggregate.estimators_) + 1)
-        MSE = {}
-
-        for epsilon in erange:
-            for num in n_machines:
-                machine_names = self.aggregate.estimators_.keys()
-                use = list(itertools.combinations(machine_names, num))
-                for combination in use:
-                    machine = Cobra(random_state=self.random_state, epsilon=epsilon)
-                    machine.fit(self.aggregate.X_, self.aggregate.y_, default=False)
-                    machine.split_data()
-                    machine.load_default(machine_list=combination)
-                    machine.load_machine_predictions()
-                    result = machine.predict(X.reshape(1, -1))
-                    MSE[(combination, epsilon)] = np.square(y - result)
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_beta(self, X, y, betas=None, info=False):
@@ -453,21 +289,7 @@ class Diagnostics():
         opt: optimal beta value
 
         """
-
-        if betas is None:
-            betas = np.arange(0.1, 10)
-
-        MSE = {}
-        for beta in betas:
-            machine = Ewa(random_state=self.random_state, beta=beta)
-            machine.fit(self.aggregate.X_, self.aggregate.y_)
-            results = machine.predict(X)
-            MSE[beta] = (mean_squared_error(y, results))
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass
 
 
     def optimal_kernelbandwidth(self, X, y, bandwidths=None, info=False):
@@ -496,18 +318,4 @@ class Diagnostics():
         opt: optimal bandwidth value
 
         """
-
-        if bandwidths is None:
-            bandwidths = np.arange(0.05, 2.55, step=0.10)
-
-        MSE = {}
-        for bandwidth in bandwidths:
-            machine = KernelCobra(random_state=self.random_state)
-            machine.fit(self.aggregate.X_, self.aggregate.y_)
-            results = machine.predict(X, bandwidth=bandwidth)
-            MSE[bandwidth] = (mean_squared_error(y, results))
-
-        if info:
-            return MSE
-        opt = min(MSE, key=MSE.get)
-        return opt, MSE[opt]
+        pass

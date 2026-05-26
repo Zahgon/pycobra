@@ -77,22 +77,7 @@ class KernelCobra(BaseEstimator):
         y_l : array-like, shape = [n_samples]
             Target values which are actually used to form the aggregate.
         """
-
-        X, y = check_X_y(X, y)
-        self.X_ = X
-        self.y_ = y
-        self.X_k_ = X_k
-        self.X_l_ = X_l
-        self.y_k_ = y_k
-        self.y_l_ = y_l
-        self.estimators_ = {}
-        # set-up COBRA with default machines
-        if default:
-            self.split_data()
-            self.load_default(machine_list=self.machine_list)
-            self.load_machine_predictions()
-
-        return self
+        pass
 
 
     def pred(self, X, kernel=None, metric=None, bandwidth=1, **kwargs):
@@ -120,30 +105,7 @@ class KernelCobra(BaseEstimator):
         avg: prediction
 
         """
-
-        a = np.zeros(len(self.X_l_))
-        for machine in self.estimators_:
-            val = self.estimators_[machine].predict(X)
-            for index, value in np.ndenumerate(self.machine_predictions_[machine]):
-                if metric is not None:
-                    try:
-                        a[index] += metric(value, val, kwargs["metric_params"])
-                    except KeyError:
-                        a[index] += metric(value, val)
-                else:
-                    a[index] += math.fabs(value - val)
-
-        # normalise the array
-        if kernel is not None:
-            try:
-                a = np.divide(kernel(a, kwargs["kernel_params"]), np.sum(kernel(a, kwargs["kernel_params"])))
-            except KeyError:
-                a = np.divide(kernel(a), np.sum(kernel(a)))
-        else:
-            exp = np.nan_to_num(np.exp(- bandwidth * a))
-            a = np.nan_to_num(np.divide(exp, np.sum(exp)))
-
-        return np.sum(np.multiply(self.y_l_, a))
+        pass
 
 
     def predict(self, X, kernel=None, metric=None, bandwidth=1, **kwargs):
@@ -171,20 +133,7 @@ class KernelCobra(BaseEstimator):
         avg: prediction
 
         """
-
-        X = check_array(X)
-
-        if X.ndim == 1:
-            return self.pred(X.reshape(1, -1))
-
-        result = np.zeros(len(X))
-        avg_points = 0
-        index = 0
-        for vector in X:
-            result[index] = self.pred(vector.reshape(1, -1), kernel=kernel, metric=metric, bandwidth=bandwidth, **kwargs)
-            index += 1
-
-        return result
+        pass
 
 
     def split_data(self, k=None, l=None, shuffle_data=False):
@@ -207,26 +156,7 @@ class KernelCobra(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-
-        if shuffle_data:
-            self.X_, self.y_ = shuffle(self.X_, self.y_, random_state=self.random_state)
-
-        if k is None and l is None:
-            k = int(len(self.X_) / 2)
-            l = int(len(self.X_))
-
-        if k is not None and l is None:
-            l = len(self.X_) - k
-
-        if l is not None and k is None:
-            k = len(self.X_) - l
-
-        self.X_k_ = self.X_[:k]
-        self.X_l_ = self.X_[k:l]
-        self.y_k_ = self.y_[:k]
-        self.y_l_ = self.y_[k:l]
-
-        return self
+        pass
 
 
     def load_default(self, machine_list='basic'):
@@ -241,31 +171,7 @@ class KernelCobra(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-        if machine_list == 'basic':
-            machine_list = ['tree', 'ridge', 'random_forest', 'svm']
-        if machine_list == 'advanced':
-            machine_list=['lasso', 'tree', 'ridge', 'random_forest', 'svm', 'bayesian_ridge', 'sgd']
-
-        self.estimators_ = {}
-        for machine in machine_list:
-            try:
-                if machine == 'lasso':
-                    self.estimators_['lasso'] = linear_model.LassoCV(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'tree':
-                    self.estimators_['tree'] = DecisionTreeRegressor(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'ridge':
-                    self.estimators_['ridge'] = linear_model.RidgeCV().fit(self.X_k_, self.y_k_)
-                if machine == 'random_forest':
-                    self.estimators_['random_forest'] = RandomForestRegressor(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'svm':
-                    self.estimators_['svm'] = SVR().fit(self.X_k_, self.y_k_)
-                if machine == 'sgd':
-                    self.estimators_['sgd'] = linear_model.SGDRegressor(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'bayesian_ridge':
-                    self.estimators_['bayesian_ridge'] = linear_model.BayesianRidge().fit(self.X_k_, self.y_k_)
-            except ValueError:
-                continue
-        return self
+        pass
 
 
     def load_machine(self, machine_name, machine):
@@ -286,10 +192,7 @@ class KernelCobra(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-
-        self.estimators_[machine_name] = machine
-
-        return self
+        pass
 
 
     def load_machine_predictions(self, predictions=None):
@@ -306,15 +209,4 @@ class KernelCobra(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-        self.machine_predictions_ = {}
-        self.all_predictions_ = np.array([])
-        if predictions is None:
-            for machine in self.estimators_:
-                self.machine_predictions_[machine] = self.estimators_[machine].predict(self.X_l_)
-                # all_predictions_ is used in the diagnostics class, and for initialising epsilon
-                self.all_predictions_ = np.append(self.all_predictions_, self.machine_predictions_[machine])
-
-        if predictions is not None:
-            self.machine_predictions_ = predictions
-
-        return self
+        pass

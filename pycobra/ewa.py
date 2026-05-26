@@ -85,23 +85,7 @@ class Ewa(BaseEstimator):
         We store the data used to train the machines because this information is used to make the prediction.
 
         """
-
-        X, y = check_X_y(X, y)
-        self.X_ = X
-        self.y_ = y
-        self.X_k_ = X_k
-        self.X_l_ = X_l
-        self.y_k_ = y_k
-        self.y_l_ = y_l
-        self.estimators_ = {}
-
-        # set-up Ewa with default machines
-        if default:
-            self.split_data()
-            self.load_default()
-            self.load_machine_weights(self.beta)
-
-        return self
+        pass
 
 
     def set_beta(self, X_beta=None, y_beta=None, betas=None):
@@ -118,14 +102,7 @@ class Ewa(BaseEstimator):
         y_beta : array-like, shape = [n_samples]
             Used if no beta is passed to find the optimal beta for data passed.
         """
-
-        if self.beta is None and X_beta is not None:
-            if betas is None:
-                betas = [0.001, 0.01, 0.1,  1.0, 10.0, 100.0]
-            tuned_parameters = [{'beta': betas}]
-            clf = GridSearchCV(self, tuned_parameters, cv=5, scoring="neg_mean_squared_error")
-            clf.fit(X_beta, y_beta)
-            self.beta = clf.best_params_["beta"]
+        pass
 
 
     def split_data(self, k=None, l=None, shuffle_data=False):
@@ -148,26 +125,7 @@ class Ewa(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-
-        if shuffle_data:
-            self.X_, self.y_ = shuffle(self.X_, self.y_, random_state=self.random_state)
-
-        if k is None and l is None:
-            k = int(len(self.X_) / 2)
-            l = int(len(self.X_))
-
-        if k is not None and l is None:
-            l = len(self.X_) - k
-
-        if l is not None and k is None:
-            k = len(self.X_) - l
-
-        self.X_k_ = self.X_[:k]
-        self.X_l_ = self.X_[k:l]
-        self.y_k_ = self.y_[:k]
-        self.y_l_ = self.y_[k:l]
-
-        return self
+        pass
 
 
     def load_default(self, machine_list=['lasso', 'tree', 'ridge', 'random_forest', 'svm']):
@@ -180,20 +138,7 @@ class Ewa(BaseEstimator):
             List of default machine names to be loaded.
 
         """
-        for machine in machine_list:
-            try:
-                if machine == 'lasso':
-                    self.estimators_['lasso'] = linear_model.LassoCV(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'tree':
-                    self.estimators_['tree'] = DecisionTreeRegressor(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'ridge':
-                    self.estimators_['ridge'] = linear_model.RidgeCV().fit(self.X_k_, self.y_k_)
-                if machine == 'random_forest':
-                    self.estimators_['random_forest'] = RandomForestRegressor(random_state=self.random_state).fit(self.X_k_, self.y_k_)
-                if machine == 'svm':
-                    self.estimators_['svm'] = SVR().fit(self.X_k_, self.y_k_)
-            except ValueError:
-                continue
+        pass
 
     def load_machine(self, machine_name, machine):
         """
@@ -213,9 +158,7 @@ class Ewa(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-
-        self.estimators_[machine_name] = machine
-        return self
+        pass
 
 
     def load_machine_weights(self, beta=None):
@@ -232,27 +175,7 @@ class Ewa(BaseEstimator):
         -------
         self : returns an instance of self.
         """
-
-        if self.beta is None and beta is None:
-            beta = 1.0
-        if self.beta is not None and beta is None:
-            beta = self.beta
-
-        self.machine_MSE_ = {}
-        self.machine_weight_ = {}
-        for machine in self.estimators_:
-            self.machine_MSE_[machine] = mean_squared_error(self.y_l_, self.estimators_[machine].predict(self.X_l_))
-            self.machine_weight_[machine] = np.exp(beta * self.machine_MSE_[machine])
-            if self.machine_weight_[machine] == np.inf:
-                logger.info("MSE too high, setting equal weights to all machines")
-                for machine in self.estimators_:
-                    self.machine_weight_[machine] = 1 / len(self.estimators_)
-                return self
-
-        normalise = sum(self.machine_weight_.values(), 0.0)
-        self.machine_weight_ = {k: v / normalise for k, v in self.machine_weight_.items()}
-
-        return self
+        pass
 
 
     def predict(self, X):
@@ -265,13 +188,7 @@ class Ewa(BaseEstimator):
         -------
         result: returns prediction
         """
-        X = check_array(X)
-
-        result = 0.0
-        for machine in self.estimators_:
-            result += self.machine_weight_[machine] * self.estimators_[machine].predict(X)
-
-        return result
+        pass
 
 
     def plot_machine_weights(self, figsize=8):
@@ -283,8 +200,4 @@ class Ewa(BaseEstimator):
         figsize: float, optional
             Size of plot.
         """
-
-        plt.bar(range(len(self.machine_weight_)), self.machine_weight_.values(), align='center')
-        plt.xticks(range(len(self.machine_weight_)), self.machine_weight_.keys())
-
-        plt.show()
+        pass
